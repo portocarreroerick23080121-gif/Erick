@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Inversión Óptima</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #00d4ff, #00ff88);
+            border-radius: 2px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .input-group {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #64748b;
+        }
+
+        .pair-label {
+            text-align: center;
+            color: #00ff88;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .pair-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+            border: none;
+            border-radius: 12px;
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .formula-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-family: 'Courier New', monospace;
+            color: #00ff88;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .result-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-box.highlight {
+            border: 2px solid #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .result-box .label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .result-box .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .result-box.highlight .value {
+            color: #00ff88;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            margin-top: 20px;
+        }
+
+        .recommendation h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .recommendation p {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .recommendation .big-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin: 15px 0;
+        }
+
+        .coefficients {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .coef-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .coef-box .name {
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .coef-box .val {
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .coefficients {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .formula-display {
+                font-size: 1rem;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📈 Calculadora de Inversión Óptima</h1>
+        <p class="subtitle">Encuentra el mejor día para invertir usando análisis polinomial cúbico</p>
+
+        <div class="card">
+            <h2>Ingresa tus datos históricos</h2>
+            <p style="color: #94a3b8; margin-bottom: 20px; font-size: 0.9rem;">
+                Introduce 4 pares de datos: el número de día y la cantidad de dinero correspondiente.
+            </p>
+            
+            <div class="input-grid">
+                <div class="input-group">
+                    <div class="pair-label">📊 Par 1</div>
+                    <div class="pair-container">
+                        <div>
+                            <label>Día (t₁)</label>
+                            <input type="number" id="t1" placeholder="Ej: 1" step="any">
+                        </div>
+                        <div>
+                            <label>Dinero ($)</label>
+                            <input type="number" id="s1" placeholder="Ej: 100" step="any">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="pair-label">📊 Par 2</div>
+                    <div class="pair-container">
+                        <div>
+                            <label>Día (t₂)</label>
+                            <input type="number" id="t2" placeholder="Ej: 2" step="any">
+                        </div>
+                        <div>
+                            <label>Dinero ($)</label>
+                            <input type="number" id="s2" placeholder="Ej: 150" step="any">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="pair-label">📊 Par 3</div>
+                    <div class="pair-container">
+                        <div>
+                            <label>Día (t₃)</label>
+                            <input type="number" id="t3" placeholder="Ej: 3" step="any">
+                        </div>
+                        <div>
+                            <label>Dinero ($)</label>
+                            <input type="number" id="s3" placeholder="Ej: 120" step="any">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="pair-label">📊 Par 4</div>
+                    <div class="pair-container">
+                        <div>
+                            <label>Día (t₄)</label>
+                            <input type="number" id="t4" placeholder="Ej: 4" step="any">
+                        </div>
+                        <div>
+                            <label>Dinero ($)</label>
+                            <input type="number" id="s4" placeholder="Ej: 200" step="any">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="calcular()">🔍 Calcular Ecuación y Día Óptimo</button>
+            
+            <div id="error" class="error hidden"></div>
+        </div>
+
+        <div id="resultados" class="hidden">
+            <div class="card">
+                <h2>Ecuación Calculada</h2>
+                
+                <div class="coefficients">
+                    <div class="coef-box">
+                        <div class="name">a</div>
+                        <div class="val" id="coef-a">-</div>
+                    </div>
+                    <div class="coef-box">
+                        <div class="name">b</div>
+                        <div class="val" id="coef-b">-</div>
+                    </div>
+                    <div class="coef-box">
+                        <div class="name">c</div>
+                        <div class="val" id="coef-c">-</div>
+                    </div>
+                    <div class="coef-box">
+                        <div class="name">d</div>
+                        <div class="val" id="coef-d">-</div>
+                    </div>
+                </div>
+
+                <div class="formula-display" id="formula">
+                    s(t) = at³ + bt² + ct + d
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Análisis de Máximos y Mínimos</h2>
+                
+                <div class="results-grid">
+                    <div class="result-box">
+                        <div class="label">📉 Día del Mínimo</div>
+                        <div class="value" id="dia-min">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">💰 Valor Mínimo</div>
+                        <div class="value" id="valor-min">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">📈 Día del Máximo</div>
+                        <div class="value" id="dia-max">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">💰 Valor Máximo</div>
+                        <div class="value" id="valor-max">-</div>
+                    </div>
+                </div>
+
+                <div class="recommendation">
+                    <h3>🎯 RECOMENDACIÓN DE INVERSIÓN</h3>
+                    <p id="recomendacion-texto">-</p>
+                    <span class="big-number" id="dia-optimo">-</span>
+                    <p id="beneficio-texto" style="color: #00ff88; font-weight: 600;">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para resolver sistema 4x4 usando eliminación gaussiana
+        function resolverSistema(matriz, vector) {
+            const n = 4;
+            const A = matriz.map(row => [...row]);
+            const b = [...vector];
+
+            // Eliminación hacia adelante con pivoteo parcial
+            for (let k = 0; k < n; k++) {
+                // Encontrar el pivote máximo
+                let maxIdx = k;
+                for (let i = k + 1; i < n; i++) {
+                    if (Math.abs(A[i][k]) > Math.abs(A[maxIdx][k])) {
+                        maxIdx = i;
+                    }
+                }
+
+                // Intercambiar filas
+                [A[k], A[maxIdx]] = [A[maxIdx], A[k]];
+                [b[k], b[maxIdx]] = [b[maxIdx], b[k]];
+
+                if (Math.abs(A[k][k]) < 1e-10) {
+                    throw new Error("El sistema no tiene solución única. Verifica que los días sean diferentes.");
+                }
+
+                // Eliminación
+                for (let i = k + 1; i < n; i++) {
+                    const factor = A[i][k] / A[k][k];
+                    for (let j = k; j < n; j++) {
+                        A[i][j] -= factor * A[k][j];
+                    }
+                    b[i] -= factor * b[k];
+                }
+            }
+
+            // Sustitución hacia atrás
+            const x = new Array(n).fill(0);
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = 0;
+                for (let j = i + 1; j < n; j++) {
+                    sum += A[i][j] * x[j];
+                }
+                x[i] = (b[i] - sum) / A[i][i];
+            }
+
+            return x;
+        }
+
+        // Encontrar raíces de la derivada (ecuación cuadrática)
+        function encontrarPuntosCriticos(a, b, c) {
+            // Derivada: s'(t) = 3at² + 2bt + c
+            const A = 3 * a;
+            const B = 2 * b;
+            const C = c;
+
+            if (Math.abs(A) < 1e-10) {
+                // Es lineal
+                if (Math.abs(B) < 1e-10) return [];
+                return [-C / B];
+            }
+
+            const discriminante = B * B - 4 * A * C;
+            
+            if (discriminante < 0) return [];
+            if (discriminante === 0) return [-B / (2 * A)];
+            
+            const sqrtD = Math.sqrt(discriminante);
+            return [
+                (-B + sqrtD) / (2 * A),
+                (-B - sqrtD) / (2 * A)
+            ];
+        }
+
+        // Evaluar el polinomio
+        function evaluar(a, b, c, d, t) {
+            return a * t * t * t + b * t * t + c * t + d;
+        }
+
+        // Segunda derivada para clasificar
+        function segundaDerivada(a, b, t) {
+            // s''(t) = 6at + 2b
+            return 6 * a * t + 2 * b;
+        }
+
+        function formatearNumero(num) {
+            if (Math.abs(num) < 0.0001) return "0";
+            return num.toFixed(4);
+        }
+
+        function formatearCoeficiente(num, variable, esPrimero = false) {
+            if (Math.abs(num) < 0.0001) return "";
+            
+            const signo = num >= 0 ? (esPrimero ? "" : " + ") : " - ";
+            const valor = Math.abs(num).toFixed(4);
+            
+            return signo + valor + variable;
+        }
+
+        function calcular() {
+            const errorDiv = document.getElementById('error');
+            const resultadosDiv = document.getElementById('resultados');
+            
+            errorDiv.classList.add('hidden');
+            resultadosDiv.classList.add('hidden');
+
+            try {
+                // Obtener valores
+                const t = [
+                    parseFloat(document.getElementById('t1').value),
+                    parseFloat(document.getElementById('t2').value),
+                    parseFloat(document.getElementById('t3').value),
+                    parseFloat(document.getElementById('t4').value)
+                ];
+                
+                const s = [
+                    parseFloat(document.getElementById('s1').value),
+                    parseFloat(document.getElementById('s2').value),
+                    parseFloat(document.getElementById('s3').value),
+                    parseFloat(document.getElementById('s4').value)
+                ];
+
+                // Validar entradas
+                for (let i = 0; i < 4; i++) {
+                    if (isNaN(t[i]) || isNaN(s[i])) {
+                        throw new Error("Por favor, completa todos los campos con valores numéricos válidos.");
+                    }
+                }
+
+                // Verificar días únicos
+                const diasUnicos = new Set(t);
+                if (diasUnicos.size < 4) {
+                    throw new Error("Los días deben ser todos diferentes para obtener una solución única.");
+                }
+
+                // Construir matriz del sistema
+                // s(t) = at³ + bt² + ct + d
+                const matriz = t.map(ti => [
+                    ti * ti * ti,  // t³
+                    ti * ti,       // t²
+                    ti,            // t
+                    1              // constante
+                ]);
+
+                // Resolver sistema
+                const coeficientes = resolverSistema(matriz, s);
+                const [a, b, c, d] = coeficientes;
+
+                // Mostrar coeficientes
+                document.getElementById('coef-a').textContent = formatearNumero(a);
+                document.getElementById('coef-b').textContent = formatearNumero(b);
+                document.getElementById('coef-c').textContent = formatearNumero(c);
+                document.getElementById('coef-d').textContent = formatearNumero(d);
+
+                // Construir fórmula legible
+                let formula = "s(t) = ";
+                let partes = [];
+                
+                if (Math.abs(a) >= 0.0001) partes.push(formatearNumero(a) + "t³");
+                if (Math.abs(b) >= 0.0001) {
+                    const signo = b >= 0 && partes.length > 0 ? " + " : (b < 0 ? " - " : "");
+                    partes.push(signo + Math.abs(b).toFixed(4) + "t²");
+                }
+                if (Math.abs(c) >= 0.0001) {
+                    const signo = c >= 0 && partes.length > 0 ? " + " : (c < 0 ? " - " : "");
+                    partes.push(signo + Math.abs(c).toFixed(4) + "t");
+                }
+                if (Math.abs(d) >= 0.0001 || partes.length === 0) {
+                    const signo = d >= 0 && partes.length > 0 ? " + " : (d < 0 ? " - " : "");
+                    partes.push(signo + Math.abs(d).toFixed(4));
+                }
+                
+                formula += partes.join("");
+                document.getElementById('formula').textContent = formula;
+
+                // Encontrar máximos y mínimos
+                const puntosCriticos = encontrarPuntosCriticos(a, b, c);
+                
+                // Rango de días para análisis
+                const tMin = Math.min(...t);
+                const tMax = Math.max(...t);
+
+                // Evaluar en puntos críticos y extremos del rango
+                let puntosEvaluar = [tMin, tMax, ...puntosCriticos.filter(p => p >= tMin && p <= tMax)];
+                
+                let maximo = { t: tMin, valor: evaluar(a, b, c, d, tMin) };
+                let minimo = { t: tMin, valor: evaluar(a, b, c, d, tMin) };
+
+                for (const punto of puntosEvaluar) {
+                    const valor = evaluar(a, b, c, d, punto);
+                    if (valor > maximo.valor) {
+                        maximo = { t: punto, valor };
+                    }
+                    if (valor < minimo.valor) {
+                        minimo = { t: punto, valor };
+                    }
+                }
+
+                // Mostrar resultados
+                document.getElementById('dia-min').textContent = minimo.t.toFixed(2);
+                document.getElementById('valor-min').textContent = "$" + minimo.valor.toFixed(2);
+                document.getElementById('dia-max').textContent = maximo.t.toFixed(2);
+                document.getElementById('valor-max').textContent = "$" + maximo.valor.toFixed(2);
+
+                // Recomendación
+                const beneficioPotencial = maximo.valor - minimo.valor;
+                document.getElementById('dia-optimo').textContent = "Día " + minimo.t.toFixed(2);
+                document.getElementById('recomendacion-texto').textContent = 
+                    "Para obtener el mejor beneficio, debes invertir tu dinero en:";
+                document.getElementById('beneficio-texto').textContent = 
+                    `💰 Beneficio potencial: $${beneficioPotencial.toFixed(2)} (comprando en el día ${minimo.t.toFixed(2)} y vendiendo en el día ${maximo.t.toFixed(2)})`;
+
+                resultadosDiv.classList.remove('hidden');
+
+            } catch (err) {
+                errorDiv.textContent = "⚠️ " + err.message;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
